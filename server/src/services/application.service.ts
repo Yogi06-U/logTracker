@@ -73,7 +73,7 @@ export async function updateApplication(
   const app = await ApplicationModel.findByIdAndUpdate(
     id,
     { $set: fields },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   ).lean();
   if (!app) throw new AppError(404, 'Application not found');
   return serialize(

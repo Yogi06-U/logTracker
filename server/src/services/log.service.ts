@@ -1,4 +1,4 @@
-import { Types, type FilterQuery } from 'mongoose';
+import { Types } from 'mongoose';
 import type { z } from 'zod';
 import type {
   Log,
@@ -60,12 +60,12 @@ export async function queryLogs(
     page,
     limit,
   } = query;
-  const filter: FilterQuery<
-    Pick<Log, 'level' | 'message'> & {
-      applicationId: Types.ObjectId;
-      timestamp: Date;
-    }
-  > = {};
+  const filter: {
+    level?: LogLevel;
+    message?: RegExp;
+    applicationId?: Types.ObjectId;
+    timestamp?: { $gte?: Date; $lte?: Date };
+  } = {};
   if (applicationId) filter.applicationId = new Types.ObjectId(applicationId);
   if (level) filter.level = level;
   if (search)

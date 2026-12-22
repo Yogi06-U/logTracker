@@ -23,7 +23,7 @@ const app = createApp(env);
 let memory: MongoMemoryServer | undefined;
 const databaseName = `logtrack_test_${randomUUID().replaceAll('-', '')}`;
 const sample = {
-  level: 'ERROR',
+  level: 'ERROR' as const,
   message: 'Database [timeout].*',
   metadata: { statusCode: 500, nested: { retry: false } },
 };
