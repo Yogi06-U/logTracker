@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import type { Env } from './config/env';
 import { errorHandler, fail, send } from './http';
 import { authRoutes } from './routes/auth';
+import { statsRoutes } from './routes/stats';
 import { logRoutes } from './routes/logs';
 import { applicationRoutes } from './routes/applications';
 
@@ -40,6 +41,7 @@ export function createApp(env: Env) {
   app.use('/api/auth', authRoutes(env));
   app.use('/api/applications', applicationRoutes(env));
   app.use('/api/logs', logRoutes(env));
+  app.use('/api/stats', statsRoutes(env));
   app.use('/api', (_req, res) => fail(res, 404, 'Endpoint not found'));
 
   if (env.NODE_ENV === 'production') {
