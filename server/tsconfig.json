@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {"module": "Node16", "types": ["node", "jest"], "isolatedModules": true},
+  "include": ["src", "tests", "scripts", "../shared"]
+}
