@@ -162,17 +162,3 @@ For a same-origin deployment, build both workspaces, set `NODE_ENV=production` a
 - Dashboard charts use rolling UTC windows, while application counts reflect current state. Dates are displayed and entered in UTC.
 - Future improvements include cursor pagination, shared rate limiting, and request tracing.
 
-## Demonstration and submission
-
-See the [dashboard](screenshots/dashboard.png), [log explorer](screenshots/log-explorer.png), [applications](screenshots/applications.png), and [mobile dashboard](screenshots/mobile.png) screenshots. The [interview walkthrough](docs/interview.md) describes design and testing decisions.
-
-Codex assisted with implementation and verification. All five [Code0 activity records](docs/code0-experience.md) are pending personal completion.
-
-To publish, create an empty GitHub repository named `logtrack-mern`, review `git status` and `git log --oneline`, then run:
-
-```bash
-git remote add origin https://github.com/YOUR_USERNAME/logtrack-mern.git
-git push -u origin HEAD:main
-```
-
-Complete the Code0 activities and record any changes in follow-up commits before submission.
