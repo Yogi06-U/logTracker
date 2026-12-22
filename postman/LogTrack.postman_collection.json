@@ -1,0 +1,302 @@
+{
+  "info": {
+    "name": "LogTrack API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use the Postman cookie jar after logging in. Copy the application ID and one-time key into private variables before running dependent requests. Delete works on inactive applications."
+  },
+  "item": [
+    {
+      "name": "Health check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Admin login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{clientOrigin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"password\": \"{{adminPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Verify admin session",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/auth/session"
+      }
+    },
+    {
+      "name": "Register application",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{clientOrigin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/applications",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"auth-service\",\n  \"description\": \"Example application\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "List applications",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/applications"
+      }
+    },
+    {
+      "name": "Get application",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/applications/{{applicationId}}"
+      }
+    },
+    {
+      "name": "Edit application",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{clientOrigin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/applications/{{applicationId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Updated example\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Regenerate API key",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{clientOrigin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/applications/{{applicationId}}/regenerate-key"
+      }
+    },
+    {
+      "name": "Ingest a log",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/logs",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"level\": \"ERROR\",\n  \"message\": \"Database connection failed\",\n  \"metadata\": {\n    \"statusCode\": 500\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Filter logs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/logs?level=ERROR&page=1&limit=20"
+      }
+    },
+    {
+      "name": "Get log details",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/logs/{{logId}}"
+      }
+    },
+    {
+      "name": "Dashboard overview",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/stats/overview?range=24h"
+      }
+    },
+    {
+      "name": "Dashboard timeline",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/stats/timeline?range=24h"
+      }
+    },
+    {
+      "name": "Dashboard applications",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/stats/applications?range=24h"
+      }
+    },
+    {
+      "name": "Deactivate application",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{clientOrigin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/applications/{{applicationId}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isActive\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Activate application",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{clientOrigin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/applications/{{applicationId}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isActive\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Delete inactive application",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{clientOrigin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/applications/{{applicationId}}"
+      }
+    },
+    {
+      "name": "Admin logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{clientOrigin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/logout"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "clientOrigin",
+      "value": "http://localhost:5173"
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "apiKey",
+      "value": ""
+    },
+    {
+      "key": "applicationId",
+      "value": ""
+    },
+    {
+      "key": "logId",
+      "value": ""
+    }
+  ]
+}
