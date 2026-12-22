@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Env } from './config/env';
 import { errorHandler, fail, send } from './http';
+import { authRoutes } from './routes/auth';
 
 export function createApp(env: Env) {
   const app = express();
@@ -33,6 +34,7 @@ export function createApp(env: Env) {
     if (!connected) return fail(res, 503, 'Database unavailable');
     send(res, { server: 'up', database: 'connected' });
   });
+  app.use('/api/auth', authRoutes(env));
   app.use('/api', (_req, res) => fail(res, 404, 'Endpoint not found'));
 
   if (env.NODE_ENV === 'production') {
