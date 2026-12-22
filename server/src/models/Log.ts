@@ -1,7 +1,7 @@
 import { Schema, model, Types } from 'mongoose';
 import { logLevels, type Json, type LogLevel } from '../../../shared/contracts';
 
-interface LogRecord {
+export interface LogRecord {
   applicationId: Types.ObjectId;
   applicationName: string;
   level: LogLevel;
