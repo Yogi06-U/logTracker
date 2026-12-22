@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   Navigate,
   Route,
@@ -11,13 +11,16 @@ import { Layout } from './components/Layout';
 import { Login } from './pages/Login';
 import { Applications } from './pages/Applications';
 import { Logs } from './pages/Logs';
-import { Dashboard } from './pages/Dashboard';
 import {
   authApi,
   errorMessage,
   isUnauthorized,
   sessionExpired,
 } from './services/api';
+
+const Dashboard = lazy(() =>
+  import('./pages/Dashboard').then(({ Dashboard }) => ({ default: Dashboard })),
+);
 
 export function App() {
   const [session, setSession] = useState<
@@ -29,6 +32,12 @@ export function App() {
   const [logoutError, setLogoutError] = useState<string>();
   const location = useLocation();
   const navigate = useNavigate();
+  const destination: unknown = location.state?.returnTo;
+  const returnTo =
+    typeof destination === 'string' &&
+    /^\/(?:applications|logs)(?:\?|$)/.test(destination)
+      ? destination
+      : '/';
 
   useEffect(() => {
     const controller = new AbortController();
@@ -89,7 +98,11 @@ export function App() {
   if (session === 'signed-out') {
     if (location.pathname !== '/login')
       return (
-        <Navigate to="/login" replace state={{ returnTo: location.pathname }} />
+        <Navigate
+          to="/login"
+          replace
+          state={{ returnTo: location.pathname + location.search }}
+        />
       );
     return (
       <Login
@@ -97,13 +110,6 @@ export function App() {
         onLogin={() => {
           setExpired(false);
           setSession('signed-in');
-          const destination: unknown = location.state?.returnTo;
-          navigate(
-            destination === '/applications' || destination === '/logs'
-              ? destination
-              : '/',
-            { replace: true },
-          );
         }}
       />
     );
@@ -119,10 +125,18 @@ export function App() {
           />
         }
       >
-        <Route index element={<Dashboard />} />
+        <Route
+          index
+          element={
+            <Suspense fallback={<Feedback loading />}>
+              <Dashboard />
+            </Suspense>
+          }
+        />
         <Route path="logs" element={<Logs />} />
         <Route path="applications" element={<Applications />} />
       </Route>
+      <Route path="/login" element={<Navigate to={returnTo} replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
