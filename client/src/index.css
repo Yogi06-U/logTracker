@@ -717,3 +717,53 @@ pre {
     grid-column: 1 / -1;
   }
 }
+
+.apps-table {
+  min-width: 690px;
+}
+.apps-table td {
+  vertical-align: middle;
+}
+.app-description {
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  overflow-wrap: anywhere;
+}
+.apps-table td:first-child {
+  min-width: 150px;
+  overflow-wrap: anywhere;
+}
+.app-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #cbd5e1;
+  white-space: nowrap;
+  font-size: 0.8rem;
+}
+.app-status::before {
+  content: '';
+  display: block;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+.app-status.active {
+  color: #86efac;
+}
+.app-status.active::before {
+  background: #22c55e;
+}
+.app-actions .button {
+  min-height: 35px;
+  font-size: 0.75rem;
+}
+.delete-button {
+  color: #fca5a5;
+}
+.key-row {
+  display: flex;
+  gap: 0.55rem;
+  margin: 0.75rem 0;
+}
