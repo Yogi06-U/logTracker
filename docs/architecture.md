@@ -12,7 +12,7 @@ LogTrack runs as one Express API backed by MongoDB, with a React dashboard. Vite
 
 ## Authentication
 
-At startup the dashboard checks `/api/auth/session`. Login compares fixed-size password digests and issues an HS256 JWT with `jsonwebtoken`, scoped to the admin subject, expected issuer, and dashboard audience. The cookie is HTTP-only, scoped to `/api`, and Secure in production. SameSite Strict and exact-origin validation protect cookie-authenticated mutations, including login and logout. Logout clears the local cookie. Rotating the signing secret invalidates all sessions.
+At startup the dashboard checks `/api/auth/session`. Login compares fixed-size password digests and issues an HS256 JWT with `jsonwebtoken`, scoped to the admin subject, expected issuer, and dashboard audience. The cookie is HTTP-only, scoped to `/api`, and Secure for HTTPS origins. The Compose setup enables HTTP for its loopback origin explicitly. SameSite Strict and exact-origin validation protect cookie-authenticated mutations, including login and logout. Logout clears the local cookie. Rotating the signing secret invalidates all sessions.
 
 Ingestion uses individual service keys. The API hashes the full key, finds its owner using the unique index, checks activation, and validates the body. The application ID and name come from the key lookup. The server sets the timestamp. Rotation replaces the hash in one write. Requests authenticating after rotation or deactivation see the new state. An already-authenticated request can finish.
 

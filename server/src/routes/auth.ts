@@ -21,7 +21,7 @@ export function authRoutes(env: Env) {
   const cookie: CookieOptions = {
     httpOnly: true,
     sameSite: 'strict',
-    secure: env.NODE_ENV === 'production',
+    secure: env.CLIENT_ORIGIN.startsWith('https://'),
     path: '/api',
   };
   router.use(requireTrustedOrigin(env));

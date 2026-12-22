@@ -64,7 +64,20 @@ Applications store a unique name, optional description, activation status, key h
 
 Permanent deletion requires an inactive application. Historical logs retain the recorded application ID and name until expiry. MongoDB runs the TTL monitor asynchronously. See [architecture](docs/architecture.md).
 
-## Local setup
+## Run with Docker Compose
+
+With Docker and Docker Compose installed, run from the repository root:
+
+```bash
+docker compose up --build -d --wait
+docker compose exec -T app cat /var/lib/logtrack/admin-password
+```
+
+Open **http://localhost:8080** and sign in with the printed password. Compose builds and serves the dashboard and API on the same port and starts MongoDB on its private network. The app generates a password and session signing secret on its first start. Named Docker volumes retain both credentials and MongoDB data across container restarts and ordinary `docker compose down`.
+
+Use `docker compose logs -f app` to view application logs. To choose a different port, set `LOGTRACK_PORT` in a root `.env` file or run `LOGTRACK_PORT=8090 docker compose up --build -d --wait` and open **http://localhost:8090**. For the bundled Postman collection, set `baseUrl` to `http://localhost:8080/api` and `clientOrigin` to `http://localhost:8080`, adjusting the port if needed.
+
+## Local development without Docker
 
 Install Node.js 22.12 or newer, npm, Git, and MongoDB 6.0 or newer. Run a local MongoDB instance or create an Atlas database. Grant the database user permissions to read, write, and create indexes.
 
@@ -97,7 +110,7 @@ Open **http://localhost:5173**, enter the admin password, and register an applic
 
 ## Send logs
 
-Admin requests use a session cookie. Services authenticate with `x-api-key`. Admin mutations also require an `Origin` matching `CLIENT_ORIGIN`. The [API reference](docs/api.md) lists every endpoint and includes login examples. Import the [Postman collection](postman/LogTrack.postman_collection.json) to try the requests interactively.
+With Compose, use the published port (8080 by default) in the API URL and set the same port in `LOGTRACK_API_URL` if you run the sample generator from the host. Admin requests use a session cookie. Services authenticate with `x-api-key`. Admin mutations also require an `Origin` matching `CLIENT_ORIGIN`. The [API reference](docs/api.md) lists every endpoint and includes login examples. Import the [Postman collection](postman/LogTrack.postman_collection.json) to try the requests interactively.
 
 ```bash
 curl -X POST http://localhost:5000/api/logs \
@@ -143,7 +156,7 @@ For a same-origin deployment, build both workspaces, set `NODE_ENV=production` a
 ### Security and limits
 
 - Service keys use 32 random bytes, are hashed with SHA-256, and are shown once on creation or rotation.
-- Admin cookies expire after 30 minutes and use HttpOnly, SameSite Strict, and Secure in production. Logout clears the cookie. A copied session remains valid until expiry or a signing-secret change.
+- Admin cookies expire after 30 minutes and use HttpOnly and SameSite Strict. HTTPS origins also use Secure cookies. The Compose setup binds to the host loopback interface and explicitly enables HTTP for its loopback origin. Logout clears the cookie. A copied session remains valid until expiry or a signing-secret change.
 - Login and ingestion limits are per IP and per API process. Shared limits would help a deployment with multiple instances.
 - Literal case-insensitive substring search can scan candidate records. Narrow searches with an application, severity, or time filter. Deep offset pagination can be slow.
 - Dashboard charts use rolling UTC windows, while application counts reflect current state. Dates are displayed and entered in UTC.

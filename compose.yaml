@@ -1,0 +1,48 @@
+services:
+  app:
+    build: .
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/logtrack
+      CLIENT_ORIGIN: http://localhost:${LOGTRACK_PORT:-8080}
+      ALLOW_HTTP_LOOPBACK: 'true'
+    ports:
+      - '127.0.0.1:${LOGTRACK_PORT:-8080}:5000'
+    volumes:
+      - credentials:/var/lib/logtrack
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          'fetch("http://127.0.0.1:5000/api/health").then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))',
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:8
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'mongosh',
+          '--quiet',
+          '--eval',
+          'quit(db.adminCommand({ ping: 1 }).ok ? 0 : 1)',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  credentials:
+  mongo_data:

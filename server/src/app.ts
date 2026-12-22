@@ -14,15 +14,16 @@ import { applicationRoutes } from './routes/applications';
 
 export function createApp(env: Env) {
   const app = express();
+  const httpsOrigin = env.CLIENT_ORIGIN.startsWith('https://');
   app.disable('x-powered-by');
   app.set('trust proxy', env.TRUST_PROXY_HOPS);
   app.use(
     helmet({
+      strictTransportSecurity: httpsOrigin ? undefined : false,
       contentSecurityPolicy: {
         directives: {
           'style-src': ["'self'", "'unsafe-inline'"],
-          'upgrade-insecure-requests':
-            env.NODE_ENV === 'production' ? [] : null,
+          'upgrade-insecure-requests': httpsOrigin ? [] : null,
         },
       },
     }),
