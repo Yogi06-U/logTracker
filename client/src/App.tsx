@@ -9,6 +9,7 @@ import {
 import { Feedback } from './components/common';
 import { Layout } from './components/Layout';
 import { Login } from './pages/Login';
+import { Logs } from './pages/Logs';
 import { Dashboard } from './pages/Dashboard';
 import {
   authApi,
@@ -118,7 +119,7 @@ export function App() {
         }
       >
         <Route index element={<Dashboard />} />
-        <Route path="logs" element={<h1>Log Explorer</h1>} />
+        <Route path="logs" element={<Logs />} />
         <Route path="applications" element={<h1>Applications</h1>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
